@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ንግስቲ - Nigisti</title>
+<style>
+:root {
+    --primary: #ad1457;
+    --primary-light: #e91e63;
+    --tiens-green: #1b5e20;
+    --tiens-light: #e8f5e9;
+    --peace-blue: #1565c0;
+    --bg: #fdf6f8;
+    --card-bg: #ffffff;
+    --gold: #d4af37;
+    --dark: #1f1f1f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: var(--bg); color: var(--dark); padding-bottom: 35px; }
+
+header {
+    background: linear-gradient(135deg, #880e4f, #c2185b, #e91e63);
+    color: #fff;
+    padding: 16px 10px 0;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(173, 20, 87, 0.25);
+}
+header h1 { font-size: 22px; margin-bottom: 3px; }
+header p { font-size: 11px; opacity: 0.95; margin-bottom: 10px; }
+
+.top-nav { display: flex; background: rgba(0, 0, 0, 0.22); overflow-x: auto; }
+.nav-item {
+    flex: 1;
+    padding: 9px 4px;
+    text-align: center;
+    color: rgba(255,255,255,0.75);
+    font-size: 10px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+}
+.nav-item.active { color: #fff; font-weight: bold; border-bottom: 3px solid #ffd54f; background: rgba(255,255,255,0.15); }
+.nav-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+.ad-box {
+    margin: 12px auto;
+    text-align: center;
+    background: #fff;
+    padding: 8px;
+    border-radius: 12px;
+    max-width: 94%;
+    border: 1px dashed #e0b0c0;
+    font-size: 12px;
+    color: #666;
+}
+
+.container { padding: 10px 12px; max-width: 600px; margin: auto; }
+.tab-content { display: none; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-left: 4px solid var(--primary-light); }
+.card h3 { color: var(--primary); font-size: 16px; margin-bottom: 8px; }
+.card p, .card li { font-size: 13.5px; line-height: 1.65; color: #333; margin-bottom: 7px; }
+.card ul { padding-left: 18px; }
+
+.peace-card { border-left: 4px solid var(--peace-blue); }
+.peace-card h3 { color: var(--peace-blue); }
+
+select, input[type="date"], input[type="text"] {
+    width: 100%;
+    padding: 11px;
+    margin-top: 8px;
+    border: 1.5px solid #e0b0c0;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.btn { padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; color: #fff; text-align: center; display: inline-block; text-decoration: none; }
+.btn-main { background: linear-gradient(135deg, #ad1457, #e91e63); width: 100%; margin-top: 10px; }
+.btn-tiens { background: linear-gradient(135deg, #1b5e20, #2e7d32); width: 100%; margin-top: 10px; }
+.btn-peace { background: linear-gradient(135deg, #1565c0, #1e88e5); width: 100%; margin-top: 10px; }
+.btn-group { display: flex; gap: 8px; margin-top: 10px; }
+.btn-call { flex: 1; background: #2e7d32; }
+.btn-wa { flex: 1; background: #25D366; }
+
+.smart-result {
+    display: none;
+    margin-top: 14px;
+    background: #fff8fa;
+    border: 1.5px solid #f48fb1;
+    border-radius: 12px;
+    padding: 14px;
+}
+.tiens-box {
+    margin-top: 12px;
+    background: var(--tiens-light);
+    border: 1.5px solid #66bb6a;
+    border-radius: 12px;
+    padding: 12px;
+}
+.tiens-badge {
+    display: inline-block;
+    background: var(--tiens-green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+}
+
+.vip-lock { background: linear-gradient(135deg, #1a1a1a, #2d2d2d); color: #fff; text-align: center; padding: 18px; border-radius: 16px; border: 2px solid var(--gold); }
+.vip-lock h3 { color: #ffd54f; margin-bottom: 8px; font-size: 17px; }
+#vip-secret { display: none; margin-top: 14px; text-align: left; background: #fff; color: #222; padding: 14px; border-radius: 12px; }
+footer { text-align: center; padding: 18px 10px; font-size: 12px; color: #777; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>👑 ንግስቲ (Nigisti)</h1>
+    <p>መምሃሪ ጽባቐ፣ ፋሽን፣ ጥዕናን ዕረፍቲ ኣእምሮን ንኣዋልድ</p>
+    <div class="top-nav">
+        <div class="nav-item active" onclick="switchTab('tab1', this)"><span class="nav-icon">🔍</span>መመርመሪ</div>
+        <div class="nav-item" onclick="switchTab('tab2', this)"><span class="nav-icon">👗</span>ፋሽን</div>
+        <div class="nav-item" onclick="switchTab('tab3', this)"><span class="nav-icon">📅</span>ወርሓዊ ጽግያት</div>
+        <div class="nav-item" onclick="switchTab('tab4', this)"><span class="nav-icon">🧠</span>ጥዕና & ቆልዑ</div>
+        <div class="nav-item" onclick="switchTab('tab5', this)"><span class="nav-icon">🕊️</span>ዕረፍቲ ኣእምሮ</div>
+        <div class="nav-item" onclick="switchTab('tab6', this)"><span class="nav-icon">👑</span>VIP</div>
+    </div>
+</header>
+
+<div class="ad-box">
+    <div style="font-size:10px; color:#999;">ADVERTISEMENT (ADSTERRA)</div>
+    <p>መወዓውዒኽን (ሳሎን / ድኳን / ክሊኒክ) ኣብዚ ንምእታው ደውላ: 0749865823</p>
+</div>
+
+<div class="container">
+    <!-- TAB 1: SMART DIAGNOSTIC (14 PROBLEMS) -->
+    <div id="tab1" class="tab-content" style="display:block;">
+        <div class="card">
+            <h3>🔍 ጸገምኪ ምረጺ እሞ እንታይ ሕጽረት ከምዘለኪን ፍታሑን ርኣዪ</h3>
+            <select id="problemSelect">
+                <option value="">-- ጸገምኪ ኣብዚ ምረጺ --</option>
+                <option value="acne">1. ጸሊም ነጠብጣብ፣ ብጉር (Acne) ወይ ምርሳሕ ቆርበት ገጽ</option>
+                <option value="hair">2. ምርጋፍ ጸጉሪ፣ ምድራቕን ዘይምንዋሕን ጸጉሪ</option>
+                <option value="period">3. ከቢድ ቃንዛ ወርሓዊ ጽግያትን ረኽሲ ማህጸንን (Infection)</option>
+                <option value="weight">4. ምውሳኽ ክብደት፣ ስብሒ ከብዲን ድርቀት መዓንጣን</option>
+                <option value="energy">5. ቀጻሊ ድኻም፣ ቃንዛ ዓጽሚን ሕጽረት ሓይሊን</option>
+                <option value="pcos">6. ምዝንባዕ ወርሓዊ ጽግያትን ምንፋሕ ከብዲን (PCOS)</option>
+                <option value="postpartum">7. ድሕሪ ሕርሲ ዝመጽእ ጭንቀት፣ ሓዘንን ድኻምን</option>
+                <option value="stress">8. ጭንቀት፣ ጸገም ድቃስን ቀጻሊ ሕማም ርእሲን</option>
+                <option value="anemia">9. ሕጽረት ደም፣ ምዝዋር ርእሲን ፍዝዝ ምባልን (Anemia)</option>
+                <option value="stomach">10. ቃንዛ ጨጓራ፣ ምቕጻል ልቢን ጋዝ ከብዲን</option>
+                <option value="vitamind">11. ሕጽረት ቪታሚን ዲ (Vitamin D)፣ ቃንዛ ጅማውቲን</option>
+                <option value="dryskin">12. ምቅያር ሕብሪ ቆርበትን ምንቃጽ ከንፈርን ኢድን</option>
+                <option value="uti">13. ረኽሲ ሻምብቆ ሽንቲ (UTI) ቃንዛን ረስኒ ሽንቲን</option>
+                <option value="eyes">14. ድኻም ዓይኒ፣ ምሕራርን ጸገም ርእየትን</option>
+            </select>
+            <button class="btn btn-main" onclick="diagnoseProblem()">መርመራን ፍታሕን ርኣዪ ➔</button>
+
+            <div id="diagnosisResult" class="smart-result">
+                <h4 id="diagTitle" style="color:#ad1457; margin-bottom:6px;"></h4>
+                <p id="diagAdvice" style="font-size:13.5px; color:#333;"></p>
+                <div class="tiens-box">
+                    <span class="tiens-badge">🌿 ዝምከር ተፈጥሮኣዊ ፍታሕ</span>
+                    <h4 id="tiensName" style="color:#1b5e20; font-size:15px; margin-bottom:4px;"></h4>
+                    <p id="tiensDesc" style="font-size:13px; color:#2c2c2c;"></p>
+                    <button class="btn btn-tiens" onclick="orderTiens()">💬 ብቀሊሉ ኣበይ ከምእትረኽብዮ ንምሕታት ኣብዚ ጠውቒ</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🧪 መመርመሪ ጎዳእቲ ክሬማት (Cream Checker)</h3>
+            <p>ንገጽኪ ክትገዝእዮ ዝደለኺ ክሬም ወይ ሳሙና ኣብ ጥቕሉሉ ካብዞም ቃላት እንተለዎ ርኣዪ፦</p>
+            <select id="creamSelect" onchange="checkCream()">
+                <option value="">-- ኣብቲ ክሬም ዝተጻሕፈ ቃል ምረጺ --</option>
+                <option value="danger1">Hydroquinone / Mercury / Corticosteroids</option>
+                <option value="safe1">Aloe Vera / Vitamin E / Shea Butter</option>
+            </select>
+            <div id="creamResult" class="smart-result"></div>
+        </div>
+
+        <div class="card">
+            <h3>📞 ብሕታዊ ምኽሪን ሓገዝን</h3>
+            <p>ንዝኾነ ተወሳኺ ሓበሬታ ወይ ሕቶ ብቀጥታ ክትረኽብና ትኽእሊ ኢኺ።</p>
+            <div class="btn-group">
+                <button class="btn btn-call" onclick="callMe()">📞 ደውሊ (0749865823)</button>
+                <button class="btn btn-wa" onclick="openWA('ሓበሬታን ሓገዝን ደልየ')">💬 ብ WhatsApp ሕተቲ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: ፋሽንን ቅዲን -->
+    <div id="tab2" class="tab-content">
+        <div class="card">
+            <h3>👗 ምስ ቅርጺ ኣካላትኪ ዝኸይድ ኣከዳድና</h3>
+            <select id="bodySelect" onchange="showFashionTip()">
+                <option value="">-- ቅርጺ ኣካላትኪ ምረጺ --</option>
+                <option value="slim">ቀጣን ጓል (Slim)</option>
+                <option value="medium">ማእከለይቲ ጓል (Medium)</option>
+                <option value="curvy">ረጓድ ጓል (Curvy)</option>
+            </select>
+            <div id="fashionResult" class="smart-result"></div>
+        </div>
+        <div class="card">
+            <h3>🎨 ምስ ሕብሪ ቆርበትኪ ዝኸይድ ሕብሪ ክዳን</h3>
+            <ul>
+                <li><strong>ንጸሊም / ጽላም ቆርበት፡</strong> ድሙቕ ብጫ፣ ንጹህ ጻዕዳ፣ ቀጠልያ፣ ቀይሕን ወርቃዊን ኣዝዮም የጸብቑ።</li>
+                <li><strong>ንማእከላይ / ቡናዊ ቆርበት፡</strong> ሕብሪ ኮራል (Peach)፣ ወይናዊ፣ ቱርኳይዝን ሕብሪ ቆርበትን (Beige)።</li>
+                <li><strong>ሕጊ 3 ሕብርታት፡</strong> ኣብ ሓደ እዋን ካብ 3 ሕብሪ ንላዕሊ ዘለዎ ክዳንን ጫማን ኣይትልበሲ።</li>
+            </ul>
+        </div>
+    </div>
+    <!-- TAB 3: ወርሓዊ ጽግያትን ጸገማቱን -->
+    <div id="tab3" class="tab-content">
+        <div class="card">
+            <h3>📅 መቑጸሪ ዝቕጽል ወርሓዊ ጽግያት (Period Tracker)</h3>
+            <p>ናይ መወዳእታ ወርሓዊ ጽግያትኪ ዝጀመረሉ መዓልቲ ምረጺ፦</p>
+            <input type="date" id="lastPeriodDate">
+            <button class="btn btn-main" onclick="calcPeriod()">መዓልቲ ሕሰቢ</button>
+            <div id="periodResult" class="smart-result"></div>
+        </div>
+
+        <div class="card">
+            <h3>🩸 1. ከቢድ ቃንዛ ከብዲን ሕቖን (Menstrual Cramps)</h3>
+            <p><strong>ስለምንታይ የጋጥም?</strong> ኣብ እዋን ጽግያት ማህጸን ነቲ ዝፈስስ ደም ንምውጻእ ክጭበጥ ከሎ <em>Prostaglandins</em> ዝበሃሉ ቀመማት የመንጩ። እዞም ቀመማት ብብዝሒ ምስ ዝወጹ ኣብ ታሕተዋይ ከብዲ፣ ሕቖን ሰለፍን ሓያል ቃንዛ ይፈጥሩ።</p>
+            <p><strong>ስነ-ፍልጠታዊ መፍትሒ፡</strong> ኣብ ታሕተዋይ ከብድኺ ብውዑይ ማይ ዝመልአ ጎማ (Warm Water Bottle) ምቕማጥ ንጭዋዳታት ማህጸን የፍኩሶ እሞ ቃንዛ የህድእ። ዝንጅብል (Ginger) ምስ ውዑይ ማይ ምስታይ እውን ንቃንዛ ይንክዮ እዩ።</p>
+        </div>
+
+        <div class="card">
+            <h3>⏳ 2. ምዝንባዕ ወይ ምድንጓይ ጽግያት (Irregular Periods)</h3>
+            <p><strong>ስለምንታይ የጋጥም?</strong> ንቡር ዑደት ጽግያት ካብ 21 ክሳብ 35 መዓልቲ እዩ። ካብዚ ወጻኢ ንኣዋርሕ ምስ ዝጠፍእ ወይ ኣብ ወርሒ ክልተ ግዜ ምስ ዝመጽእ—ብሰንኪ ሓያል ጭንቀት፣ ሃንደበታዊ ምንካይ ወይ ምውሳኽ ክብደት፣ ሕጽረት ድቃስ ወይ ምዝንባዕ ሆርሞናት (PCOS / Thyroid) ክኸውን ይኽእል እዩ።</p>
+            <p><strong>መዓስ ናብ ሓኪም ትኸዲ?</strong> ጽግያትኪ ብዘይ ጥንሲ ን3 ወርሒ ወይ ካብኡ ንላዕሊ እንተጠፊኡ ናብ ሓኪም ኬድኪ መርመራ ግበሪ።</p>
+        </div>
+
+        <div class="card">
+            <h3>🌊 3. ብብዝሒ ምፍሳስ ደምን ቅድሚ ጽግያት ዝመጽእ ጭንቀትን (PMS)</h3>
+            <ul>
+                <li><strong>ብብዝሒ ምፍሳስ ደም (Heavy Bleeding)፡</strong> ጽግያትኪ ካብ 7 መዓልቲ ንላዕሊ እንተጸኒሑ ወይ ኣብ ነፍሲ ወከፍ 1-2 ሰዓት ፓድ (Pad) እንተመሊኡ ናብ ሕክምና ምኻድ የድሊ፤ ምኽንያቱ ዋሕዲ ደም (Anemia) ከስዕብ ስለዝኽእል እዩ።</li>
+                <li><strong>ቅድሚ ጽግያት ዝመጽእ ስምዒት (PMS)፡</strong> ጽግያትኪ ክመጽእ 5 መዓልቲ ክተርፎ ከሎ ብሰንኪ ምውራድ ሆርሞናት ቀልጢፍኪ ክትሓዝኒ፣ ክትቑጥዒ፣ ርእስኺ ክሓመክን ከብድኺ ክነፍሕን ይኽእል እዩ። እዚ ንቡር ናይ ሆርሞን ለውጢ ምዃኑ ምፍላጥ ኣእምሮኺ የህድኦ እዩ።</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TAB 4: ሰፊሕ መብርሂ ጥዕናን ኣተዓባብያ ቆልዑን -->
+    <div id="tab4" class="tab-content">
+        <div class="card">
+            <h3>🩸 1. ምዝንባዕ ወርሓዊ ጽግያትን ምንፋሕ ከብዲን (PCOS)</h3>
+            <p><strong>ስለምንታይ የጋጥም?</strong> ኣብ ስደት ዘሎ ቀጻሊ ጭንቀትን ለውጢ ኣመጋግባን ንሰብነትኪ ይርብሾ እዩ። ሓንጎልኪ ኣብ ጭንቀት ምስ ዝኣቱ ንወርሓዊ ጽግያትኪ የዛብዖ፤ ሽኮር ዝበዝሖ መግቢ ምስ እትበልዒ ድማ ኣብ ከብድኺ ስብሒ ይእከብ፡ ኣብ ገጽኪ ድማ ዘይልሙድ ጸጉሪ ይበቍል።</p>
+            <p><strong>እንታይ ክትገብሪ ኣለኪ?</strong> ሽኮርን ጻዕዳ ባኒን ነክዪ፣ ቅርፋ (Cinnamon) ምስ ሻሂ ኣፍሊሕኪ ስተዪ፣ መዓልታዊ ድማ ን30 ደቒቕ ብእግርኺ ተንቀሳቐሲ።</p>
+        </div>
+
+        <div class="card">
+            <h3>🤱 2. ድሕሪ ሕርሲ ዝመጽእ ጭንቀትን ሓዘንን</h3>
+            <p><strong>ስለምንታይ የጋጥም?</strong> ድሕሪ ምውላድ ኣብ ሰብነት ኣደ ዘለዉ ሆርሞናት ብሃንደበት ስለዝቕየሩ፡ እታ ኣደ ብዘይ ምኽንያት ክትበኪ፣ ክትሓዝን፣ ክትፈርሕን ክትደክምን ትኽእል እያ። ብፍላይ ኣብ ስደት ኣደን ሓፍትን ኣብ ዘይብሉ ቦታ ምስ ዝኸውን እቲ ጽምዋ ይብርትዕ።</p>
+            <p><strong>እንታይ ክትገብሪ ኣለኪ?</strong> እዚ ኩነታት ንቡር ምዃኑ ፍለጢ እምበር ንነብስኺ ኣይትውቀሲ። ህጻን ክድቅስ ከሎ ሓቢርኪ ደቅሲ፣ ስምዒትኪ ድማ ኣብ ውሽጥኺ ኣይትሕብእዮ—ምስ እትኣምንዮ ሰብ ተዛረቢ።</p>
+        </div>
+
+        <div class="card">
+            <h3>🧠 3. ጭንቀት፣ ናፍቖት ቤተሰብን ጸገም ድቃስን</h3>
+            <p><strong>ስለምንታይ የጋጥም?</strong> ናይ መንበሪ ወረቐት ምጽባይን ናፍቖት ቤተሰብን ንሓንጎልኪ ኩሉ ግዜ ከም ዝጭነቕ ይገብሮ። ለይቲ ምስ ደቀስኪ ድማ ዝሓለፈ ጸገማትን ናይ ጽባሕ ሓሳብን እናተመላለሱ ድቃስ ይኸልኡኺ።</p>
+            <p><strong>መህድኢ ሜላ (4-7-8)፡</strong> ን4 ካልኢት ብኣፍንጫኺ ኣየር ስሓቢ፣ ን7 ካልኢት ኣብ ውሽጥኺ ሓዝዮ፣ ን8 ካልኢት ድማ ብኣፍኪ ቀስ ኢልኪ ኣውጽእዮ። እዚ ንኣእምሮኺ ብቀጥታ የህድኦ እዩ።</p>
+        </div>
+
+        <div class="card">
+            <h3>👶 4. ኣተዓባብያ ቆልዑን ባህርያቶምን</h3>
+            <ul>
+                <li><strong>ባእሲ ወለዲ ኣብ ቅድሚ ቆልዓ፡</strong> ቆልዓ ወለዱ ክበኣሱ ክርኢ ከሎ ኣብ ቀጻሊ ፍርሒ ይነብር፣ ርእሰ-ተኣማንነቱ ይጎድል፣ ኣብ ቤት ትምህርቲ ድማ ቍጡዕን ተባኣስን ይኸውን።</li>
+                <li><strong>ንቆልዓ ምትላል (ሓሶት ምዝራብ)፡</strong> ንቆልዓ ንምህዳእ ኢልካ ሓሶት ምዝራብ ንወለዱ ከይኣምኖምን ንሱ'ውን ምሕሳው ክለምድን ይገብሮ። ኩሉ ግዜ ሓቂ ተዛረብዎ።</li>
+                <li><strong>ጉድኣት ሞባይልን TV ን፡</strong> ትሕቲ 3 ዓመት ዝዕድሚኦም ህጻናት ብዙሕ ሞባይልን ቴሌቪዥንን ምርኣዮም ዘረባ ከይጅምሩ የደንጕዮም፡ ኣተኲሮኦም ድማ ይሰርቕ።</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TAB 5: ዕረፍቲ ኣእምሮ -->
+    <div id="tab5" class="tab-content">
+        <div class="card peace-card">
+            <h3>🕊️ 1. ምሕዳስ ኣእምሮን ምስዓር ጭንቀትን</h3>
+            <p>ብዙሕ ግዜ ጭንቀትን ፍርሕን ዝጅምር ኣብ ኣእምሮና እዩ። ኣእምሮኺ ብቃል ኣምላኽ ምስ ዝሕደስ፡ ዝኾነ ናይ ስደት ጸገምን ሻቕሎትን ክስዕረካ ኣይክእልን እዩ።</p>
+            <a href="YOUTUBE_LINK_1" target="_blank" class="btn btn-peace">▶️ ቪድዮ ኣብዚ ጠዊቕኪ ስምዒ</a>
+        </div>
+
+        <div class="card peace-card">
+            <h3>🙏 2. ንናፍቖት ቤተሰብን ጽምዋ ኣብ ስደትን</h3>
+            <p>ከምቲ ዮሴፍ ኣብ ግብጺ በይኑ ከሎ እግዚኣብሄር ምስኡ ዝነበረ፡ ኣብ ባዕዲ ሃገር በይንኺ ኣይኮንክን። ሻቕሎትኪ ናብ ፈጣሪ ደርብይዮ።</p>
+            <a href="YOUTUBE_LINK_2" target="_blank" class="btn btn-peace">▶️ ቪድዮ ኣብዚ ጠዊቕኪ ስምዒ</a>
+        </div>
+
+        <div class="card peace-card">
+            <h3>⏳ 3. ንዘይተመልሰ ሕቶ (መንበሪ ወረቐት፣ ጽግያት፣ ውላድ)</h3>
+            <p>ምድንጓይ ፈጣሪ ምኽላእ ኣይኮነን። ኣእምሮኺ ካብ ተስፋ ምቑራጽ ሓሊኺ ብእምነትን ትዕግስቲን ምስ እትጽበዪ፡ ፈጣሪ ኣብ ግዜኡ ይመልስ እዩ።</p>
+            <a href="YOUTUBE_LINK_3" target="_blank" class="btn btn-peace">▶️ ቪድዮ ኣብዚ ጠዊቕኪ ስምዒ</a>
+        </div>
+
+        <div class="card peace-card">
+            <h3>🤍 4. ሓይሊን ምጽንናዕን ንኣዴታትን ንዝተሰብረ ልቢን</h3>
+            <p>ድሕሪ ሕርሲ ዝመጽእ ሓዘን ወይ ድኻም ንምሕዋይ፡ ልብኺ ዘህድእን ሓይሊ ዝህብን ናይ ምጽንናዕ መልእኽቲ።</p>
+            <a href="YOUTUBE_LINK_4" target="_blank" class="btn btn-peace">▶️ ቪድዮ ኣብዚ ጠዊቕኪ ስምዒ</a>
+        </div>
+    </div>
+
+    <!-- TAB 6: VIP -->
+    <div id="tab6" class="tab-content">
+        <div class="vip-lock">
+            <h3>👑 ፍሉይ VIP ክፋል (Locked)</h3>
+            <p style="font-size:13px; color:#eee;">ናይ 30 መዓልቲ ምሉእ ጽባቐን ቅርጺ ኣካላትን መምርሒ ንምኽፋት ሚስጢራዊ ኮድ የእትዊ።</p>
+            <input type="text" id="vipCodeInput" placeholder="VIP ኮድ ኣብዚ ጽሓፊ">
+            <button class="btn btn-main" onclick="unlockVIP()" style="background:linear-gradient(135deg, #d4af37, #ffd54f); color:#000;">ክፈትዮ (Unlock VIP)</button>
+            <p style="margin-top:12px; font-size:12px; color:#ccc;">ኮድ የብልክን? ብ Mobile Money ከፊልኪ ኮድ ንምውሳድ ኣብዚ ጠውቒ፦</p>
+            <div class="btn-group">
+                <button class="btn btn-call" onclick="callMe()">📞 ደውሊ (0749865823)</button>
+                <button class="btn btn-wa" onclick="openWA('ናይ VIP ኮድ ክወስድ ደልየ')">💬 VIP ኮድ ሕተቲ</button>
+            </div>
+            <div id="vip-secret">
+                <h4 style="color:#ad1457; margin-bottom:8px;">🎉 እንቋዕ ብደሓን መጻእኪ ናብ VIP!</h4>
+                <p><strong>1. ፍሉይ ምስጢር ጽባቐ ገጽ፡</strong> ኣብ ሰሙን 2 ግዜ ገጽኪ ብበረድ (Ice Cube) ምድራዝ ንቆርበትኪ ይውጥሮን የጸብቖን።</p>
+                <p style="margin-top:8px;"><strong>2. ናይ ንግሆ መንቅሒ መስተ፡</strong> ንግሆ ቅድሚ ቁርሲ 1 ኩባያ ልብጥ ዝበለ ማይ ምስ ፍርቂ ለሚንን ዝንጅብልን ምስታይ ንሰብነትኪ የጽርዮ።</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p><strong>Copyright &copy; 2026 Awet Tsegay. All Rights Reserved.</strong></p>
+    <p>ንዝኾነ ሓበሬታን ምኽሪን፡ 0749865823</p>
+</footer>
+<script>
+var selectedNeed = "";
+
+function switchTab(id, el) {
+    var tabs = document.getElementsByClassName('tab-content');
+    for (var i = 0; i < tabs.length; i++) {
+        tabs[i].style.display = 'none';
+    }
+    var navs = document.getElementsByClassName('nav-item');
+    for (var j = 0; j < navs.length; j++) {
+        navs[j].classList.remove('active');
+    }
+    document.getElementById(id).style.display = 'block';
+    if (el) {
+        el.classList.add('active');
+    }
+    window.scrollTo(0, 0);
+}
+
+var solutionsData = {
+    acne: {
+        title: "✨ ሕጽረት ቪታሚን E (ንቆርበት ገጽ)",
+        adv: "ጸሊም ነጠብጣብን ብጉርን ካብ ሕጽረት ቪታሚን Eን ምእካብ ርስሓት ኣብ ደምን ይመጽእ። ገጽኪ ብልስሉስ ሳሙና ተሓጺብኪ ብዙሕ ማይ ስተዪ።",
+        tName: "ነዚ ዘድልየኪ ቪታሚን ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንቆርበት ካብ ውሽጢ ዘጽሪን ጸሊም ነጠብጣብ ዘጥፍእን ተፈጥሮኣዊ ቪታሚን (Grape Seed & Cell Rejuvenation) ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንቆርበት ገጽ ዝኸውን ቪታሚን ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    hair: {
+        title: "💇‍♀️ ሕጽረት ዚንክ (Zinc) ኣብ ሰብነትኪ ኣሎ",
+        adv: "ምርጋፍን ምድራቕን ጸጉሪ መብዛሕትኡ ግዜ ካብ ሕጽረት ዚንክ (Zinc) ይመጽእ። ጸጉርኺ ብውዑይ ማይ ኣይትሕጸብዮ።",
+        tName: "ነዚ ዘድልየኪ ዚንክ (Zinc) ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ሱር ጸጉሪ ዘደልድልን ምርጋፍ ጸጉሪ ደው ዘብልን ተፈጥሮኣዊ Zinc ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንጸጉሪ ዝኸውን Zinc ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    period: {
+        title: "🌸 ጽሬትን ምክልኻል ባክተርያን የድልየኪ ኣሎ",
+        adv: "ቃንዛ ጽግያትን ረኽሲ ማህጸንን (Infection) ካብ ዘይጽሩይ ፓድን ባክተርያን ይመጽእ። ኣብ እዋን ጽግያት ውዑይ ማይ ስተዪ።",
+        tName: "ነዚ ዘድልየኪ ፍሉይ ናይ ጽሬት ፓድ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ባክተርያ ዝከላኸልን ቃንዛ ጽግያት ዘህድእን Airiz ፓድ ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንጽግያትን ጽሬት ማህጸንን ዝኸውን Airiz Pad ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    weight: {
+        title: "🔥 ምእካብ ዘይድለ ስብሒን ድርቀት መዓንጣን",
+        adv: "ምሸት ድሕሪ ሰዓት 7፡00 ከቢድ መግቢ ኣይትብልዒ፤ ኣብ መዓልቲ 30 ደቒቕ ድማ ብእግርኺ ተንቀሳቐሲ።",
+        tName: "ነዚ ዘድልየኪ ስብሒ ዝመክኽ ተፈጥሮኣዊ ሻሂ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "መዓንጣ ዘጽርን ዘይድለ ስብሒ ከብዲ ዘንክን ተፈጥሮኣዊ ሻሂ (Lipid Metabolic Tea) ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንክብደት ምንካይ ዝኸውን ሻሂ ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    energy: {
+        title: "💪 ሕጽረት ካልስየም (Calcium) ኣብ ሰብነትኪ ኣሎ",
+        adv: "ቀጻሊ ድኻምን ቃንዛ ዓጽሚን ካብ ሕጽረት ካልስየም ይመጽእ። ሓምላይ ኣሕምልቲ ብልዒ።",
+        tName: "ነዚ ዘድልየኪ ካልስየም (Calcium) ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንዓጽሚ ዘትርርን ድኻም ዘጥፍእን ተፈጥሮኣዊ Nutrient Super Calcium ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንዓጽሚን ሓይሊን ዝኸውን Calcium ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    pcos: {
+        title: "🌺 ምዝንባዕ ሆርሞናትን PCOS ን",
+        adv: "ሽኮርን ጻዕዳ ባኒን ነክዪ፤ ቅርፋ (Cinnamon) ምስ ሻሂ ኣፍሊሕኪ ስተዪ፣ መዓልታዊ ድማ ን30 ደቒቕ ብእግርኺ ተንቀሳቐሲ።",
+        tName: "ነዚ ዘድልየኪ መመጣጠኒ ሆርሞን ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ሆርሞናት ዘመጣጥንን ወርሓዊ ጽግያት ዘስተኻኽልን Cordyceps & Evening Primrose ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንምዝንባዕ ጽግያትን PCOS ን ዝኸውን መመጣጠኒ ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    postpartum: {
+        title: "🤱 ድሕሪ ሕርሲ ዝመጽእ ሕጽረት መኣዛታትን ድኻምን",
+        adv: "ድሕሪ ምውላድ ሰብነትኪ ብዙሕ ሓይልን ቪታሚንን ስለዘጥፍእ እዩ ድኻምን ሓዘንን ዝመጽእ። እኹል ዕረፍቲ ግበሪ።",
+        tName: "ነዚ ዘድልየኪ መሐደሲ ሓይሊ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ድሕሪ ሕርሲ ንሰብነትኪ ብቅልጡፍ ዘሕውን ሓይሊ ዝህብን Spirulina & Calcium ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ድሕሪ ሕርሲ ንዝመጽእ ድኻምን ሓይሊ ምምላስን ዝኸውን ፍርያት ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    stress: {
+        title: "🧠 ጭንቀት፣ ጸገም ድቃስን ሕጽረት ማግኔዝየምን",
+        adv: "ቅድሚ ምድቃስኪ ን1 ሰዓት ሞባይል ኣቐምጢ፣ 4-7-8 ናይ ምስትንፋስ ሜላ ተጠቐሚ።",
+        tName: "ነዚ ዘድልየኪ መህድኢ ኣእምሮ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንመትንታት ዘህድእን ጽቡቕ ድቃስ ዝህብን Sleeping Duo & Brain Care ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንጭንቀትን ጸገም ድቃስን ዝኸውን ቪታሚን ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    anemia: {
+        title: "🩸 ሕጽረት ደምን ሓጺንን (Iron Deficiency)",
+        adv: "ፍዝዝ ምባልን ምዝዋር ርእስን ካብ ሕጽረት ደም ይመጽእ። ቀይሕ ስጋ፣ ዓደስን ሓምላይ ኣሕምልትን ምስ ቫይታሚን C ብልዒ።",
+        tName: "ነዚ ዘድልየኪ መመላእታ ደም ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ዋሕዲ ደም ብቅልጡፍ ዝምልእን ሓይሊ ዝህብን Spirulina & Blood Circulatory ፍርያት ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንሕጽረት ደም (Anemia) ዝኸውን Spirulina ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    stomach: {
+        title: "🌿 ጸገም ጨጓራን ምእካብ መርዛማት ኣብ መዓንጣን",
+        adv: "ቅመማት ዝበዝሖን ዝተጠብሰን መግቢ ነክዪ፤ ንግሆ ልብጥ ዝበለ ማይ ስተዪ።",
+        tName: "ነዚ ዘድልየኪ መጽረዪ መዓንጣ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንጨጓራን መዓንጣን ዘጽሪን ጋዝ ዘጥፍእን Chitosan & FOS Syrup ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንቃንዛ ጨጓራን ጋዝን ዝኸውን ፍርያት ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    vitamind: {
+        title: "☀️ ሕጽረት ቪታሚን ዲ (Vitamin D Deficiency)",
+        adv: "ብሰንኪ ዋሕዲ ጸሓይ ዝመጽእ ቃንዛ ጅማውትን ምቕያር ጠባይን እዩ። ጸሓይ ኣብ ዘለወሉ እዋን ን20 ደቒቕ ጸሓይ ጽለዊ።",
+        tName: "ነዚ ዘድልየኪ ቪታሚን D ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ምስ ካልስየም ተዋሃሂዱ ንዓጽሚን ጅማውትን ዘበርትዕ Calcium + Vitamin D3 ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንሕጽረት ቪታሚን D ዝኸውን ፍርያት ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    dryskin: {
+        title: "✨ ምንቃጽ ቆርበትን ሕጽረት ኮላጀንን (Collagen)",
+        adv: "ኣብ መዓልቲ እንተወሓደ 2 ሊትሮ ማይ ስተዪ፤ ድሕሪ ምሕጻብኪ ድማ ተፈጥሮኣዊ ዘይቲ ተለኸዪ።",
+        tName: "ነዚ ዘድልየኪ መልስለሲ ቆርበት ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንቆርበት ዘልስልስን ሕብሪ ቆርበት ዘመዓራርን Cell Rejuvenation & Collagen ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንምንቃጽ ቆርበትን ምምዕርራይ ሕብርን ዝኸውን ቪታሚን ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    uti: {
+        title: "💧 ረኽሲ ሻምብቆ ሽንቲ (UTI)",
+        adv: "ብዙሕ ጽሩይ ማይ ስተዪ፤ ሽንትኺ ድማ ንነዊሕ ሰዓታት ኣይትሓዝዮ። ናይ ውሽጢ ክዳንኪ ኩሉ ግዜ ጡጥ (Cotton) ይኹን።",
+        tName: "ነዚ ዘድልየኪ ተፈጥሮኣዊ መከላኸሊ ባክተርያ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንኩሊትን ሻምብቆ ሽንቲን ዘጽሪ Cordyceps & Airiz Sanitary ፍርያት ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንረኽሲ ሻምብቆ ሽንቲ (UTI) ዝኸውን Cordyceps ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    },
+    eyes: {
+        title: "👁️ ድኻም ዓይኒን ሕጽረት ቪታሚን A / Lutein ን",
+        adv: "ካብ ብርሃን ሞባይል ንምክልኻል ኣብ ነፍሲ ወከፍ 20 ደቒቕ ን20 ካልኢት ናብ ርሑቕ ጠምቲ።",
+        tName: "ነዚ ዘድልየኪ መሐለዊ ጥዕና ዓይኒ ኣብ ትያንስ (Tiens) ኣለኪ",
+        tDesc: "ንርእየት ዓይኒ ዘነጽርን ድኻም ዓይኒ ዘጥፍእን Vision Care & Beta Carotene ብቀሊሉ ክትረኽብዮ ትኽእሊ ኢኺ።",
+        wa: "ንጥዕና ዓይኒ ዝኸውን ቪታሚን ኣበይ ከምዝረክብ ክትሕብሩኒ ደልየ"
+    }
+};
+
+function diagnoseProblem() {
+    var p = document.getElementById('problemSelect').value;
+    var res = document.getElementById('diagnosisResult');
+    if (!p || !solutionsData[p]) {
+        alert("በጃኺ መጀመርያ ጸገምኪ ምረጺ!");
+        return;
+    }
+    res.style.display = 'block';
+    var item = solutionsData[p];
+    document.getElementById('diagTitle').textContent = item.title;
+    document.getElementById('diagAdvice').textContent = item.adv;
+    document.getElementById('tiensName').textContent = item.tName;
+    document.getElementById('tiensDesc').textContent = item.tDesc;
+    selectedNeed = item.wa;
+}
+
+function orderTiens() {
+    openWA(selectedNeed);
+}
+
+function checkCream() {
+    var c = document.getElementById('creamSelect').value;
+    var res = document.getElementById('creamResult');
+    if (!c) {
+        res.style.display = 'none';
+        return;
+    }
+    res.style.display = 'block';
+    var tiensAd = "<div class='tiens-box' style='margin-top:10px;'><span class='tiens-badge'>🌿 ውሑስ ተፈጥሮኣዊ ምርጫ</span><p style='font-size:13px; color:#1b5e20; font-weight:bold; margin-bottom:4px;'>ንቆርበትኪ ዘይጎድእን ዘጸብቕን ተፈጥሮኣዊ ክሬም ኣብ ትያንስ (Tiens) ክትረኽቢ ትኽእሊ ኢኺ።</p><button class='btn btn-tiens' onclick=\"openWA('ብዛዕባ ውሑስ ናይ ገጽ ክሬም ኣብ ትያንስ ዝያዳ ሓበሬታ ደልየ')\">💬 ንዝያዳ ሓበሬታ ብ WhatsApp ሕተቲ</button></div>";
+    if (c === "danger1") {
+        res.innerHTML = "<strong style='color:#c62828;'>⚠️ መጠንቀቕታ (ሓደገኛ እዩ)!</strong><br>እዚ ቀመማት ዘለዎ ክሬም ንቆርበትኪ የቃጽሎን ጸሊም ቃጸሎ ይገድፈልክን እዩ። ኣይትልከይዮ!" + tiensAd;
+    } else {
+        res.innerHTML = "<strong style='color:#2e7d32;'>✅ ውሑስ እዩ!</strong><br>እዚ ተፈጥሮኣዊ ቀመማት ንቆርበትኪ የልስልሶን ብዘይ ጉድኣት የጸብቖን።" + tiensAd;
+    }
+}
+
+function showFashionTip() {
+    var b = document.getElementById('bodySelect').value;
+    var res = document.getElementById('fashionResult');
+    if (!b) {
+        res.style.display = 'none';
+        return;
+    }
+    res.style.display = 'block';
+    if (b === "slim") {
+        res.innerHTML = "<strong>👗 ንቀጣን ጓል፡</strong> ነፋሕቲ ኣእዳው፣ ዕጽፋት ዘለዎም ቀሚሳትን ኣብ ማእከል ከብዲ ቅናትን ተጠቐሚ።";
+    } else if (b === "medium") {
+        res.innerHTML = "<strong>👗 ንማእከለይቲ ጓል፡</strong> ኣብ ማእከል ጸቢብ ዝበለ ቀሚሳት ከምኡ'ውን ነዋሕቲ ስረታት ልበሲ።";
+    } else {
+        res.innerHTML = "<strong>💃 ንረጓድ ጓል፡</strong> ካብ ሕቖ ንታሕቲ ዝሰፍሑ ቀሚሳትን ሓደ ሕብሪ ካብ ላዕሊ ክሳብ ታሕቲ ምረጺ።";
+    }
+}
+
+function calcPeriod() {
+    var val = document.getElementById('lastPeriodDate').value;
+    var res = document.getElementById('periodResult');
+    if (!val) {
+        alert("በጃኺ መጀመርያ መዓልቲ ምረጺ!");
+        return;
+    }
+    var d1 = new Date(val);
+    var d2 = new Date(d1.getTime() + (28 * 24 * 60 * 60 * 1000));
+    var d3 = new Date(d1.getTime() + (14 * 24 * 60 * 60 * 1000));
+    res.style.display = 'block';
+    res.innerHTML = "🌸 ዝቕጽል ጽግያትኪ፡ " + d2.toDateString() + "<br>✨ ዕድል ጥንሲ ዝለዓለሉ፡ " + d3.toDateString();
+}
+
+function unlockVIP() {
+    var c = document.getElementById('vipCodeInput').value.trim();
+    if (c === "2026" || c.toUpperCase() === "NIGISTI") {
+        document.getElementById('vip-secret').style.display = 'block';
+        alert("እንቋዕ ብደሓን መጻእኪ! VIP ተኸፊቱ ኣሎ።");
+    } else {
+        alert("ዝተጋገየ ኮድ! ኮድ ንምርካብ ናብ 0749865823 ደውሊ።");
+    }
+}
+
+function callMe() {
+    window.location.href = "tel:+256749865823";
+}
+
+function openWA(msg) {
+    var phone = "256749865823";
+    var txt = encodeURIComponent("ሰላም ንግስቲ App፡ " + msg);
+    window.location.href = "whatsapp://send?phone=" + phone + "&text=" + txt;
+}
+</script>
+</body>
+</html>
