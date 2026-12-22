@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ንግስቲ - Nigisti</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ad1457">
 <style>
 :root {
     --primary: #ad1457;
@@ -536,6 +538,10 @@ function openWA(msg) {
     var phone = "256749865823";
     var txt = encodeURIComponent("ሰላም ንግስቲ App፡ " + msg);
     window.location.href = "whatsapp://send?phone=" + phone + "&text=" + txt;
+}
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
 }
 </script>
 </body>
